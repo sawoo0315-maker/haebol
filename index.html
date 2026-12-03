@@ -73,6 +73,15 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 #splash .ld{position:absolute;bottom:calc(calc(var(--u)*64) + var(--sb));display:flex;gap:calc(var(--u)*6)}
 #splash .ld i{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;background:var(--lav);opacity:.35;animation:ld 1.1s infinite}
 #splash .ld i:nth-child(2){animation-delay:.18s}#splash .ld i:nth-child(3){animation-delay:.36s}
+/* language picker */
+#lang{align-items:center;justify-content:center;background:linear-gradient(165deg,#FFFFFF 0%,#FAF7FF 48%,#EFE7FF 100%);text-align:center}
+#lang-logo{width:calc(var(--u)*150);margin-bottom:calc(var(--u)*26)}
+#lang .lg-q{margin:0 0 calc(var(--u)*18);font:700 calc(var(--u)*16)/1.5 var(--sans);color:#261C36}
+#lang .lg-q span{display:block;margin-top:calc(var(--u)*4);font:400 calc(var(--u)*11)/1.5 var(--sans);color:#7a7088}
+#lang .lg-btns{display:flex;flex-direction:column;gap:calc(var(--u)*10);width:72%}
+#lang .lg-btns button{height:calc(var(--u)*46);border-radius:calc(var(--u)*14);border:1px solid var(--lav);background:#fff;font:600 calc(var(--u)*14)/1 var(--sans);color:#261C36}
+#lang .lg-btns button:active{background:var(--lav2)}
+.lang-btns{flex-direction:column}
 @keyframes pop{0%{opacity:0;transform:scale(.7) rotate(-4deg)}100%{opacity:1;transform:none}}
 @keyframes ld{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(calc(var(--u)*-4))}}
 
@@ -127,7 +136,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .card{margin:0 calc(var(--u)*11.96) calc(var(--u)*16.93) calc(var(--u)*11.97)}
 .thumb{position:relative;height:calc(var(--u)*141.33);border-radius:calc(var(--u)*16);overflow:hidden;background:#F1EEF6;transform:translateZ(0)}
 .thumb>img{width:100%;height:100%;object-fit:cover}
-.card[data-ready] .thumb::after{content:"지금 체험 가능";position:absolute;right:calc(var(--u)*8);bottom:calc(var(--u)*8);padding:calc(var(--u)*3.5) calc(var(--u)*7);border-radius:calc(var(--u)*8);background:var(--lime);font:600 calc(var(--u)*8.5)/1 var(--sans);color:var(--ink);box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(38,28,54,.15)}
+.card[data-ready] .thumb::after{content:attr(data-badge);position:absolute;right:calc(var(--u)*8);bottom:calc(var(--u)*8);padding:calc(var(--u)*3.5) calc(var(--u)*7);border-radius:calc(var(--u)*8);background:var(--lime);font:600 calc(var(--u)*8.5)/1 var(--sans);color:var(--ink);box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(38,28,54,.15)}
 .c-title{margin:calc(var(--u)*12.74) 0 0;font:300 calc(var(--u)*12.667)/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-stats{display:flex;align-items:center;gap:calc(var(--u)*10);margin-top:calc(var(--u)*7.42);font:300 calc(var(--u)*9.333)/1.2 var(--sans);color:var(--sub)}
 .c-stats span,.like{display:flex;align-items:center;gap:calc(var(--u)*2.5)}
@@ -333,6 +342,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
     <img alt="HAEBOL" id="splash-logo">
     <div class="ld"><i></i><i></i><i></i></div>
   </section>
+
   <section class="screen" id="home" aria-label="홈"></section>
   <section class="screen" id="detail" aria-label="튜토리얼 상세"></section>
   <section class="screen" id="ar" aria-label="AR 튜토리얼"></section>
@@ -357,6 +367,19 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('haebol:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('haebol:' + k, JSON.stringify(v)); } catch (e) {} }
 };
+/* ---------------- language ---------------- */
+const LANG = (() => { const v = store.get('lang', null); return ['ko', 'zh'].includes(v) ? v : 'ko'; })();
+const LANG_TAG = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN' };
+const I18N = { zh: {"오늘은 어떤 메이크업을 해볼까요?": "今天想试试什么妆容？", "튜토리얼 검색": "搜索教程", "MY 프로필": "MY 个人页", "예린 PICK!": "艺琳推荐！", "수채화 쿨톤 메이크업": "冷调水彩妆", "튜토리얼 바로가기": "查看教程", "예린 PICK 수채화 쿨톤 메이크업": "艺琳推荐的冷调水彩妆", "5분 완성 남자 데일리 메이크업": "五分钟男士日常妆", "5분 완성": "五分钟完成", "영상 속 그 제품,": "视频里的同款，", "어디서 사지?": "哪里买？", "제품 태그 누르고 올리브영에서 확인해보기": "点商品标签，前往 OLIVE YOUNG 查看", "광고": "广告", "제품 보러 가기": "查看产品", "영상 속 제품 태그를 누르면 올리브영 상품 페이지로 연결돼요 (데모)": "点击视频中的产品标签，即可跳转到 Olive Young 商品页（演示）", "올리브영 상품 페이지로 연결돼요 (데모)": "将跳转到 Olive Young 商品页（演示）", "추천": "推荐", "랭킹": "排行", "현재 20대 여성이 많이 찾아요": "多岁女性热搜", "현재 20대 남성이 많이 찾아요": "多岁男性热搜", "검색 결과가 없어요.": "没有找到结果。", "‘도우인’을 검색해 보세요.": "试试搜索“抖音”。", "도우인": "/抖音|douyin|도우인/.test", "좋아요": "点赞", "이 튜토리얼은 준비 중이에요. 데모는 ‘도우인 메이크업’으로 체험해 보세요!": "这个教程还在准备中。可以先体验抖音妆教程！", "배너 1/3": "横幅 1/3", "배너 2/3": "横幅 2/3", "배너 3/3 광고": "横幅 3/3 广告", "[중녀가 추구미야?] 도우인 메이크업 튜토리얼": "[想试试中式妆容？] 抖音妆教程", "[🍂☕이거 제 이모지야] 가을 멀멀 메이크업 튜토리얼": "[我的秋日表情] 秋日柔雾妆教程", "[언니가 화장 아르켜줄게] 화장 초보자를 위한 메이크업 튜토리얼": "[姐姐教你化妆] 新手入门教程", "[넌 물복파야? 딱복파야?] 수채화st 과즙 메이크업 튜토리얼": "[你喜欢软桃还是脆桃？] 水彩蜜桃妆教程", "[귀엽기만 하면 안되나요] 귀여운 일녀 코어 메이크업 튜토리얼": "[可爱一点有什么不好？] 日系甜妹妆教程", "[느좋남 되는 법] 티 안 나게 잘생겨지는 남자 메이크업 튜토리얼": "[男生氛围感秘籍] 自然男士妆教程", "[소개팅 전 필수 시청] 여자들이 좋아하는 남자 메이크업 튜토리얼": "[约会前必看] 男士约会妆教程", "[이런 화장 REDRED] 당신이 하는 실수들 이 영상 하나로 끝!": "[化妆避雷] 常见化妆误区，一次讲清！", "파운데이션": "粉底", "안쪽 → 바깥쪽으로 얇게": "由内向外薄薄涂抹", "파운데이션을 소량 덜어 얼굴 안쪽부터 바깥쪽으로 얇게 펴 발라주세요. 퍼프로 가볍게 두드려 밀착시키고, 붉은 기나 잡티가 있는 부분에만 조금씩 덧발라주세요": "取少量粉底，从脸部中央向外薄薄推开。用粉扑轻拍贴合，只在泛红或有瑕疵的地方少量叠加。", "컨실러 · 파우더": "遮瑕 · 散粉", "눈 밑·콧볼은 컨실러, T존은 파우더": "眼下和鼻翼用遮瑕，T区用散粉", "눈 밑과 콧볼 주변에 컨실러를 톡톡 얹어 경계를 펴 주세요. 파우더는 이마와 콧등, 턱 끝에만 가볍게 눌러 유분을 잡아주세요": "在眼下和鼻翼周围轻点遮瑕并晕开边缘，再用散粉轻压额头、鼻梁和下巴控油。", "일자 눈썹": "一字眉", "앞머리는 비우고 결 따라 한 올씩": "眉头留白，顺着毛流一根根描画", "눈썹 앞머리는 비워 두고 눈썹 중간부터 꼬리 방향으로 한 올씩 채워주세요. 꼬리를 살짝 길게 빼면 부드러운 인상이 완성돼요": "眉头留白，从眉毛中段向眉尾逐根补画。眉尾稍微拉长，眉形会显得更柔和。", "섀도 베이스": "眼影底色", "쌍꺼풀 라인보다 조금 넓게": "比双眼皮线稍宽一点", "아이 팔레트의 로즈 밀크티 컬러를 쌍꺼풀 라인보다 조금 넓게 펴 바르고, 눈꼬리 쪽에 한 번 더 덧발라 은은한 음영을 만들어주세요": "用眼影盘中的玫瑰奶茶色晕染，范围稍微超过双眼皮褶线，再在眼尾叠涂一层，增加柔和的层次。", "펄 포인트": "珠光点缀", "눈두덩 가운데 · 애교살에 펄": "眼皮中央与卧蚕处点珠光", "눈두덩 가운데와 애교살에 펄 섀도를 손가락으로 톡톡 올려주세요. 눈 앞머리에 펄을 조금 더하면 눈매가 반짝여 보여요": "用指尖将珠光眼影轻点在眼皮中央和卧蚕上，再在内眼角少量提亮。", "아이라인": "眼线", "눈꼬리는 2~3mm 살짝 아래로": "眼尾向下延伸2–3毫米", "속눈썹 사이를 메우듯 얇게 그리고, 눈꼬리는 2~3mm만 살짝 내려 빼주세요. 아래 눈꼬리 1/3까지만 얇게 이어주세요": "沿着睫毛根部画细眼线，眼尾向下延伸约 2 至 3 毫米。下眼线只细细接到外侧三分之一处。", "가닥 속눈썹": "分簇睫毛", "몇 가닥씩 뭉쳐서 또렷하게": "几根一组夹出清晰感", "뷰러로 속눈썹을 올린 뒤 마스카라로 몇 가닥씩 뭉쳐 또렷한 가닥 속눈썹을 만들어주세요. 아래 속눈썹은 펜슬로 3~4가닥 그려주세요": "夹翘睫毛后，用睫毛膏将几根睫毛梳成一束，再用笔画出三至四根下睫毛。", "블러셔": "腮红", "눈 밑부터 볼 중앙까지 넓게": "从眼下一直晕染到脸颊中央", "네이밍 플러피 파우더 블러쉬 니제를 눈 밑 바로 아래부터 볼 중앙까지 넓게 펴 발라주세요. 여러 번 가볍게 겹쳐야 자연스럽게 물들어요": "将 NAMING 柔雾粉状腮红 NIESE 从眼下扫到脸颊中央，少量多次叠加，颜色会更自然。", "그라데이션 립": "渐变唇", "안쪽부터 바깥으로 번지게": "由内向外晕开", "입술 안쪽에만 립을 바르고 손가락으로 바깥쪽을 향해 톡톡 번지게 펴주세요. 입술 라인은 흐리게 두어야 촉촉한 그라데이션이 돼요": "只在唇内侧涂唇彩，然后用指尖向外轻拍晕开。把唇缘晕柔和，就能营造水润渐变效果。", "하이라이터": "高光", "콧대 · 눈 앞머리 · 입술 산": "鼻梁 · 内眼角 · 唇峰", "콧대와 눈 앞머리, 윗입술 산에 하이라이터를 살짝 얹어 마무리해주세요. 마지막으로 픽서를 뿌리면 메이크업이 오래 유지돼요": "在鼻梁、内眼角和唇峰轻点高光。最后喷上定妆喷雾，让妆容更持久。", "도우인 메이크업 비포·애프터": "抖音妆前后对比", "도우인 메이크업 완성 사진 1": "抖音妆成品照 1", "도우인 메이크업 완성 사진 2": "抖音妆成品照 2", "중국 숏폼 플랫폼 ‘도우인’에서 유행한 메이크업으로, 반짝이는 눈매와 또렷한 가닥 속눈썹이 특징이에요. 눈두덩과 애교살에 펄을 더해 눈매를 강조하고, 볼에는 핑크빛 블러셔를 넓게 물들여 생기를 살려요. 입술 안쪽부터 자연스럽게 번지는 촉촉한 그라데이션 립으로 인형처럼 화사하고 몽환적인 분위기를 완성해요.": "这款妆容在抖音上流行起来，特点是闪亮的眼妆和根根分明的睫毛。用珠光提亮眼皮与卧蚕，再大面积扫上粉色腮红，让脸颊更有气色。唇彩从内向外自然晕开，呈现像洋娃娃一样明亮梦幻的妆效。", "난이도 ": "难度 ", "보통": "中等", "예상시간 ": "预计用时 ", "30분": "分钟", "후기 ": "评价 ", "이 튜토리얼에서 사용한 제품이에요": "本教程使用的产品", "네이밍 플러피 파우더 블러쉬": "NAMING 蓬松粉质腮红", "[NAMING] 플러피 파우더 블러쉬": "[NAMING] 蓬松粉质腮红", "니제 (NIESE)": "NIESE（니制）", "제품 보러가기 ↗": "查看商品 ↗", "[MUELLIN] 소프트 무드 아이 팔레트": "[MUELLIN] 柔雾氛围眼盘", "01 로즈 밀크티": "01 玫瑰奶茶", "닉네임 바꾸기": "更换昵称", "익명": "匿名", "별점": "评分", "튜토리얼을 따라 해 본 후기를 남겨 주세요": "分享你跟练后的感受（仅保存在此浏览器）", "등록": "发布", "잠자는 코알라": "睡觉的 考拉", "밥먹는 고양이": "吃饭的 猫咪", "춤추는 햄스터": "跳舞的 仓鼠", "평소보다 눈이 훨씬 또렷해 보여서 마음에 들었어요.<br>언더 메이크업은 처음이라 조금 어려웠는데 따라 하다 보니 감이 잡히더라고요.<br>사진 찍으면 반짝이는 포인트가 잘 보여서 셀카 찍는 날 또 해보려고요!": "眼睛比平时看起来更有神，很喜欢。<br>第一次画下眼妆有点难，跟着做就慢慢上手了。<br>拍照时珠光很明显，下次自拍还想画！", "눈 밑 음영을 너무 넓게 넣어서 처음엔 조금 어색했어요ㅋㅋㅋㅋ<br>한 번 지우고 가이드 보면서 얇게 그리니까 훨씬 자연스러워졌어요.<br>아이라인 길이 조절하는 부분이 특히 도움이 됐어요!ㅎㅎ": "一开始眼下晕染得太宽，看着有点怪，哈哈。<br>擦掉之后按指引画细一点，就自然多了。<br>调整眼线长度那一段特别有用！", "친구랑 사진 찍으러 가기 전에 따라 해봤는데 만족해요.<br>블러셔랑 립 색을 비슷하게 맞추니까 전체적으로 잘 어울렸어요.<br>준비 시간이 평소보다 걸리긴 했지만 특별한 날 하기 좋을 것 같아요.": "和朋友去拍照前试了这款妆，效果很满意。<br>腮红和唇色选得接近，整体很协调。<br>准备时间比平时长一点，很适合特别的日子。", "후기 더보기 ": "查看更多评价 ", "후기 접기 ": "收起评价 ", "튜토리얼 시작하기": "开始教程", "내용을 입력해 주세요": "请输入内容", "후기 서버에 연결 중이에요. 잠시 후 다시 눌러 주세요": "正在连接评价服务器，请稍后再试", "등록 중…": "发布中…", "후기가 등록됐어요!": "评价已发布！", "등록하지 못했어요. 잠시 후 다시 시도해 주세요": "发布失败，请稍后再试", "후기를 불러오지 못했어요": "无法加载评价", "후기 서버에 연결하지 못했어요": "无法连接评价服务器", "잠자는": "睡觉的", "밥먹는": "吃饭的", "춤추는": "跳舞的", "노래하는": "唱歌的", "수줍은": "害羞的", "용감한": "勇敢的", "반짝이는": "闪闪发光的", "졸린": "犯困的", "신난": "兴奋的", "배고픈": "饿饿的", "느긋한": "悠闲的", "씩씩한": "精神饱满的", "설레는": "心动的", "꼼꼼한": "细心的", "말랑한": "软软的", "두근대는": "心跳加速的", "산책하는": "散步的", "꿈꾸는": "做梦的", "웃고있는": "笑着的", "부지런한": "勤快的", "코알라": "考拉", "고양이": "猫咪", "햄스터": "仓鼠", "수달": "水獭", "판다": "熊猫", "토끼": "兔子", "펭귄": "企鹅", "여우": "狐狸", "다람쥐": "松鼠", "강아지": "小狗", "알파카": "羊驼", "고슴도치": "刺猬", "부엉이": "猫头鹰", "쿼카": "短尾袋鼠", "사막여우": "沙漠狐", "돌고래": "海豚", "병아리": "小鸡", "라쿤": "浣熊", "아기곰": "小熊", "해달": "海獭", "잠자는 코알라님": "你好，睡觉的考拉", "데모에서는 프로필을 수정할 수 없어요": "演示中无法编辑个人资料", "프로필 수정하기": "编辑个人资料", "저장된 튜토리얼": "已保存的教程", "좋아요 표시한 튜토리얼": "点赞过的教程", "개인정보 관리": "管理个人信息", "데모에서는 개인정보 관리를 지원하지 않아요": "演示中无法管理个人信息", "로그아웃": "退出登录", "데모에서는 로그아웃할 수 없어요": "演示中无法退出登录", "언어 선택": "选择语言", "뒤로": "返回", "닫기": "关闭", "카메라 준비 중…": "正在启动摄像头…", "체험 방식": "体验方式", "카메라": "摄像头", "사진": "照片", "예시": "示例", "예시 얼굴": "示例人脸", "카메라를 켤 수 없어요": "无法开启摄像头", "아래 방법으로 가이드를 체험해 보세요.": "请选择下方方式体验化妆指引。", "셀카로 체험": "使用自拍照", "다시 시도": "重试", "설명 다시 듣기": "重听语音指引", "이전": "上一步", "다음 단계 ▶": "下一步 ▶", "완료하기": "完成", "튜토리얼을 그만둘까요?": "要退出教程吗？", "지금까지 따라 한 단계는 저장되지 않아요.": "退出后，当前进度将丢失。", "계속하기": "继续", "그만두기": "退出", "도우인 메이크업 완성! 🎉": "抖音妆完成啦！", "도우인 메이크업 완성! 수고했어요.": "抖音妆完成啦！辛苦了。", "10단계를 모두 따라 했어요.": "你已完成全部10个步骤。", "<br>완성한 얼굴을 확인해 보세요.": "<br>来看看你的妆容吧。", "완성 사진": "妆容成品照", "처음부터 다시": "从头再来", "홈으로": "返回首页", "카메라 권한이 막혀 있어요": "摄像头权限被阻止", "사용할 수 있는 카메라가 없어요": "没有可用的摄像头", "다른 앱이 카메라를 쓰고 있어요": "摄像头可能正被其他应用占用", "이 화면에서는 카메라를 켤 수 없어요": "当前页面无法开启摄像头", "미리보기 화면에서는 카메라가 차단돼요. 배포한 주소(https)로 열면 실시간 카메라가 켜져요.<br>": "预览页面中摄像头被禁止。请通过已部署的 https 地址打开即可使用实时摄像头。<br>", "브라우저 설정에서 카메라 권한을 허용하면 실시간으로 체험할 수 있어요.<br>": "在浏览器设置中允许摄像头权限，即可实时体验。<br>", "지금은 셀카나 예시 얼굴로 가이드를 볼 수 있어요.": "现在可以用自拍或示例脸查看教程。", "사진 분석 중…": "正在分析照片…", "사진을 끌거나 두 손가락으로 크기를 바꿔 얼굴을 점선에 맞춰 주세요": "拖动照片或用双指缩放，将人脸与虚线对齐", "사진을 불러오지 못했어요": "照片加载失败", "조금 더 가까이 와 주세요": "请靠近一点", "조금 뒤로 가 주세요": "请退后一点", "얼굴을 가운데로 맞춰 주세요": "请将脸移到画面中央", "얼굴 인식 중": "正在识别人脸", "얼굴을 화면에 비춰 주세요": "请让脸出现在画面中", "얼굴 인식 준비 중…": "正在加载人脸识别…", "얼굴을 점선에 맞춰 주세요": "请将脸与虚线对齐", "예시 얼굴로 보는 중": "正在使用示例人脸", "사진 속 얼굴 인식 완료": "已识别照片中的人脸", "사진을 끌어 점선에 맞춰 주세요": "请拖动照片，将脸与虚线对齐", "이 브라우저에서는 음성 안내를 지원하지 않아요": "此浏览器不支持语音指引", "지금 체험 가능": "立即体验", "멀멀": "柔雾", " 메이크업": " 妆", "抖音妆": "抖音妆", "화장 초보 다 들어와": "化妆新手看这里", "초보환영": "欢迎新手", "야 ": "嘿，", "너두": "你也", " 화장할 수 있어": " 能学会化妆", "소개팅 전이라고요": "马上要去约会", "따라하세요": "跟着做", "이것만": "学这几步", "왜 내 화장만 이상할까": "为什么我的妆总怪怪的"} };
+const tr = s => (LANG && LANG !== 'ko' && I18N[LANG][s]) || s;
+const playsTxt = n => LANG === 'en' ? `${n} views` : LANG === 'zh' ? `${n}次播放` : `${n}회 재생`;
+const rvCnt = n => LANG === 'en' ? `${n}` : LANG === 'zh' ? `${n}条` : `${n}개`;
+const starAria = n => LANG === 'en' ? `${n} star${n > 1 ? 's' : ''}` : LANG === 'zh' ? `${n}分` : `${n}점`;
+const soonMsg = x => LANG === 'en' ? `“${x}” is coming soon. Try the Douyin makeup demo!` : LANG === 'zh' ? `“${x}”即将上线。请体验抖音妆容演示！` : `‘${x}’은 준비 중이에요. 데모는 도우인 메이크업으로 체험해 보세요!`;
+const waitMsg = s => LANG === 'en' ? `You can post again in ${s}s` : LANG === 'zh' ? `${s}秒后可再次发布` : `${s}초 뒤에 다시 등록할 수 있어요`;
+const stepLbl = (i, n) => LANG === 'zh' ? `第 ${i}/${n} 步` : `STEP ${i}/${n}`;
+const speechTxt = (i, s) => LANG === 'en' ? `Step ${i}, ${s.title}. ${s.desc}` : LANG === 'zh' ? `第${i}步，${s.title}。${s.desc}` : `${i}단계, ${s.title}. ${s.desc}`;
+
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -389,39 +412,39 @@ function closeSheet() { $('#sheet').classList.remove('show'); }
 
 /* ---------------- data ---------------- */
 const TUTORIALS = [
-  { id: 'douyin', art: '4:234', title: '[중녀가 추구미야?] 도우인 메이크업 튜토리얼', likes: 196, plays: 214, ready: true },
-  { id: 'autumn', art: '4:245', title: '[🍂☕이거 제 이모지야] 가을 멀멀 메이크업 튜토리얼', likes: 106, plays: 197 },
-  { id: 'beginner', art: '4:257', title: '[언니가 화장 아르켜줄게] 화장 초보자를 위한 메이크업 튜토리얼', likes: 89, plays: 125 },
-  { id: 'peach', img: 'thumbPeach', title: '[넌 물복파야? 딱복파야?] 수채화st 과즙 메이크업 튜토리얼', likes: 77, plays: 113 },
-  { id: 'japan', img: 'thumbJapan', title: '[귀엽기만 하면 안되나요] 귀여운 일녀 코어 메이크업 튜토리얼', likes: 54, plays: 101 },
-  { id: 'mens', art: '4:293', title: '[느좋남 되는 법] 티 안 나게 잘생겨지는 남자 메이크업 튜토리얼', likes: 92, plays: 132, men: true },
-  { id: 'date', art: '4:304', title: '[소개팅 전 필수 시청] 여자들이 좋아하는 남자 메이크업 튜토리얼', likes: 88, plays: 117, men: true },
-  { id: 'mistakes', art: '4:315', title: '[이런 화장 REDRED] 당신이 하는 실수들 이 영상 하나로 끝!', likes: 66, plays: 105, men: true }
+  { id: 'douyin', art: '4:234', title: tr('[중녀가 추구미야?] 도우인 메이크업 튜토리얼'), likes: 196, plays: 214, ready: true },
+  { id: 'autumn', art: '4:245', title: tr('[🍂☕이거 제 이모지야] 가을 멀멀 메이크업 튜토리얼'), likes: 106, plays: 197 },
+  { id: 'beginner', art: '4:257', title: tr('[언니가 화장 아르켜줄게] 화장 초보자를 위한 메이크업 튜토리얼'), likes: 89, plays: 125 },
+  { id: 'peach', img: 'thumbPeach', title: tr('[넌 물복파야? 딱복파야?] 수채화st 과즙 메이크업 튜토리얼'), likes: 77, plays: 113 },
+  { id: 'japan', img: 'thumbJapan', title: tr('[귀엽기만 하면 안되나요] 귀여운 일녀 코어 메이크업 튜토리얼'), likes: 54, plays: 101 },
+  { id: 'mens', art: '4:293', title: tr('[느좋남 되는 법] 티 안 나게 잘생겨지는 남자 메이크업 튜토리얼'), likes: 92, plays: 132, men: true },
+  { id: 'date', art: '4:304', title: tr('[소개팅 전 필수 시청] 여자들이 좋아하는 남자 메이크업 튜토리얼'), likes: 88, plays: 117, men: true },
+  { id: 'mistakes', art: '4:315', title: tr('[이런 화장 REDRED] 당신이 하는 실수들 이 영상 하나로 끝!'), likes: 66, plays: 105, men: true }
 ];
 const T = Object.fromEntries(TUTORIALS.map(t => [t.id, t]));
 const liked = new Set(store.get('liked', []));
 
 const STEPS = [
-  { cat: 'BASE MAKE UP', title: '파운데이션', hint: '안쪽 → 바깥쪽으로 얇게',
-    desc: '파운데이션을 소량 덜어 얼굴 안쪽부터 바깥쪽으로 얇게 펴 발라주세요. 퍼프로 가볍게 두드려 밀착시키고, 붉은 기나 잡티가 있는 부분에만 조금씩 덧발라주세요' },
-  { cat: 'BASE MAKE UP', title: '컨실러 · 파우더', hint: '눈 밑·콧볼은 컨실러, T존은 파우더',
-    desc: '눈 밑과 콧볼 주변에 컨실러를 톡톡 얹어 경계를 펴 주세요. 파우더는 이마와 콧등, 턱 끝에만 가볍게 눌러 유분을 잡아주세요' },
-  { cat: 'EYE BROW', title: '일자 눈썹', hint: '앞머리는 비우고 결 따라 한 올씩',
-    desc: '눈썹 앞머리는 비워 두고 눈썹 중간부터 꼬리 방향으로 한 올씩 채워주세요. 꼬리를 살짝 길게 빼면 부드러운 인상이 완성돼요' },
-  { cat: 'EYE MAKE UP', title: '섀도 베이스', hint: '쌍꺼풀 라인보다 조금 넓게',
-    desc: '아이 팔레트의 로즈 밀크티 컬러를 쌍꺼풀 라인보다 조금 넓게 펴 바르고, 눈꼬리 쪽에 한 번 더 덧발라 은은한 음영을 만들어주세요' },
-  { cat: 'EYE MAKE UP', title: '펄 포인트', hint: '눈두덩 가운데 · 애교살에 펄',
-    desc: '눈두덩 가운데와 애교살에 펄 섀도를 손가락으로 톡톡 올려주세요. 눈 앞머리에 펄을 조금 더하면 눈매가 반짝여 보여요' },
-  { cat: 'EYE MAKE UP', title: '아이라인', hint: '눈꼬리는 2~3mm 살짝 아래로',
-    desc: '속눈썹 사이를 메우듯 얇게 그리고, 눈꼬리는 2~3mm만 살짝 내려 빼주세요. 아래 눈꼬리 1/3까지만 얇게 이어주세요' },
-  { cat: 'EYE MAKE UP', title: '가닥 속눈썹', hint: '몇 가닥씩 뭉쳐서 또렷하게',
-    desc: '뷰러로 속눈썹을 올린 뒤 마스카라로 몇 가닥씩 뭉쳐 또렷한 가닥 속눈썹을 만들어주세요. 아래 속눈썹은 펜슬로 3~4가닥 그려주세요' },
-  { cat: 'CHEEK', title: '블러셔', hint: '눈 밑부터 볼 중앙까지 넓게',
-    desc: '네이밍 플러피 파우더 블러쉬 니제를 눈 밑 바로 아래부터 볼 중앙까지 넓게 펴 발라주세요. 여러 번 가볍게 겹쳐야 자연스럽게 물들어요' },
-  { cat: 'LIP', title: '그라데이션 립', hint: '안쪽부터 바깥으로 번지게',
-    desc: '입술 안쪽에만 립을 바르고 손가락으로 바깥쪽을 향해 톡톡 번지게 펴주세요. 입술 라인은 흐리게 두어야 촉촉한 그라데이션이 돼요' },
-  { cat: 'FINISH', title: '하이라이터', hint: '콧대 · 눈 앞머리 · 입술 산',
-    desc: '콧대와 눈 앞머리, 윗입술 산에 하이라이터를 살짝 얹어 마무리해주세요. 마지막으로 픽서를 뿌리면 메이크업이 오래 유지돼요' }
+  { cat: 'BASE MAKE UP', title: tr('파운데이션'), hint: tr('안쪽 → 바깥쪽으로 얇게'),
+    desc: tr('파운데이션을 소량 덜어 얼굴 안쪽부터 바깥쪽으로 얇게 펴 발라주세요. 퍼프로 가볍게 두드려 밀착시키고, 붉은 기나 잡티가 있는 부분에만 조금씩 덧발라주세요') },
+  { cat: 'BASE MAKE UP', title: tr('컨실러 · 파우더'), hint: tr('눈 밑·콧볼은 컨실러, T존은 파우더'),
+    desc: tr('눈 밑과 콧볼 주변에 컨실러를 톡톡 얹어 경계를 펴 주세요. 파우더는 이마와 콧등, 턱 끝에만 가볍게 눌러 유분을 잡아주세요') },
+  { cat: 'EYE BROW', title: tr('일자 눈썹'), hint: tr('앞머리는 비우고 결 따라 한 올씩'),
+    desc: tr('눈썹 앞머리는 비워 두고 눈썹 중간부터 꼬리 방향으로 한 올씩 채워주세요. 꼬리를 살짝 길게 빼면 부드러운 인상이 완성돼요') },
+  { cat: 'EYE MAKE UP', title: tr('섀도 베이스'), hint: tr('쌍꺼풀 라인보다 조금 넓게'),
+    desc: tr('아이 팔레트의 로즈 밀크티 컬러를 쌍꺼풀 라인보다 조금 넓게 펴 바르고, 눈꼬리 쪽에 한 번 더 덧발라 은은한 음영을 만들어주세요') },
+  { cat: 'EYE MAKE UP', title: tr('펄 포인트'), hint: tr('눈두덩 가운데 · 애교살에 펄'),
+    desc: tr('눈두덩 가운데와 애교살에 펄 섀도를 손가락으로 톡톡 올려주세요. 눈 앞머리에 펄을 조금 더하면 눈매가 반짝여 보여요') },
+  { cat: 'EYE MAKE UP', title: tr('아이라인'), hint: tr('눈꼬리는 2~3mm 살짝 아래로'),
+    desc: tr('속눈썹 사이를 메우듯 얇게 그리고, 눈꼬리는 2~3mm만 살짝 내려 빼주세요. 아래 눈꼬리 1/3까지만 얇게 이어주세요') },
+  { cat: 'EYE MAKE UP', title: tr('가닥 속눈썹'), hint: tr('몇 가닥씩 뭉쳐서 또렷하게'),
+    desc: tr('뷰러로 속눈썹을 올린 뒤 마스카라로 몇 가닥씩 뭉쳐 또렷한 가닥 속눈썹을 만들어주세요. 아래 속눈썹은 펜슬로 3~4가닥 그려주세요') },
+  { cat: 'CHEEK', title: tr('블러셔'), hint: tr('눈 밑부터 볼 중앙까지 넓게'),
+    desc: tr('네이밍 플러피 파우더 블러쉬 니제를 눈 밑 바로 아래부터 볼 중앙까지 넓게 펴 발라주세요. 여러 번 가볍게 겹쳐야 자연스럽게 물들어요') },
+  { cat: 'LIP', title: tr('그라데이션 립'), hint: tr('안쪽부터 바깥으로 번지게'),
+    desc: tr('입술 안쪽에만 립을 바르고 손가락으로 바깥쪽을 향해 톡톡 번지게 펴주세요. 입술 라인은 흐리게 두어야 촉촉한 그라데이션이 돼요') },
+  { cat: 'FINISH', title: tr('하이라이터'), hint: tr('콧대 · 눈 앞머리 · 입술 산'),
+    desc: tr('콧대와 눈 앞머리, 윗입술 산에 하이라이터를 살짝 얹어 마무리해주세요. 마지막으로 픽서를 뿌리면 메이크업이 오래 유지돼요') }
 ];
 
 /* ---------------- ART thumbnails ---------------- */
@@ -448,7 +471,7 @@ function textBox(o, x, y) {
   const jc = t.anchor === 'ctr' ? 'center' : t.anchor === 'b' ? 'flex-end' : 'flex-start';
   const runs = t.par.map(p => p.runs.map(run => {
     const c = fx.c || run.c || '#000000';
-    return `<span style="${fontCSS(run.font)};font-size:${U(run.sz)};color:${c}${run.italic ? ';font-style:italic' : ''}">${esc(run.s)}</span>`;
+    return `<span style="${fontCSS(run.font)};font-size:${U(run.sz)};color:${c}${run.italic ? ';font-style:italic' : ''}">${esc(tr(run.s))}</span>`;
   }).join('')).join('<br>');
   return `<div class="tb" style="left:${U(x)};top:${U(y)};width:${U(o.w)};height:${U(o.h)};padding:${U(tp)} ${U(r)} ${U(b)} ${U(l)};justify-content:${jc};text-align:${ta};white-space:${t.wrap ? 'normal' : 'nowrap'}${o.fill ? ';background:' + o.fill : ''}${fx.shadow ? ';text-shadow:' + fx.shadow : ''}"><div>${runs}</div></div>`;
 }
@@ -496,6 +519,7 @@ function back(fallback = 'home') {
   if (stack.length > 1) history.back(); else { stack.length = 0; location.replace('#' + fallback); }
 }
 function route() {
+  if (!LANG) return;
   const name = location.hash.slice(1);
   const target = ROUTES.includes(name) ? name : 'home';
   let dir = 'fwd';
@@ -518,12 +542,12 @@ window.addEventListener('hashchange', route);
 /* ---------------- home ---------------- */
 function cardHTML(t) {
   const on = liked.has(t.id);
-  return `<article class="card" data-id="${t.id}" ${t.ready ? 'data-ready' : ''} data-title="${esc(t.title)}">
+  return `<article class="card" data-id="${t.id}" ${t.ready ? 'data-ready' : ''} data-title="${esc(t.title)}" data-badge="${tr('지금 체험 가능')}">
     <div class="thumb">${thumbHTML(t)}</div>
     <h3 class="c-title">${esc(t.title)}</h3>
     <div class="c-stats">
-      <button class="like ${on ? 'on' : ''}" data-like="${t.id}" aria-label="좋아요">${ico('heart')}<b style="font-weight:300">${t.likes + (on ? 1 : 0)}</b></button>
-      <span>${ico('play', 'f')}${t.plays}회 재생</span>
+      <button class="like ${on ? 'on' : ''}" data-like="${t.id}" aria-label="${tr('좋아요')}">${ico('heart')}<b style="font-weight:300">${t.likes + (on ? 1 : 0)}</b></button>
+      <span>${ico('play', 'f')}${playsTxt(t.plays)}</span>
     </div>
   </article>`;
 }
@@ -533,42 +557,42 @@ function renderHome() {
   <div class="scroll" id="home-scroll">
     <header class="h-head">
       <img class="logo" src="${IMG.logoSm}" alt="HAEBOL">
-      <label class="search">${''}<input id="q" type="search" enterkeyhint="search" placeholder="오늘은 어떤 메이크업을 해볼까요?" aria-label="튜토리얼 검색">${ico('search')}</label>
-      <button class="my" data-go="my" aria-label="MY 프로필">MY</button>
+      <label class="search">${''}<input id="q" type="search" enterkeyhint="search" placeholder="${tr('오늘은 어떤 메이크업을 해볼까요?')}" aria-label="${tr('튜토리얼 검색')}">${ico('search')}</label>
+      <button class="my" data-go="my" aria-label="${tr('MY 프로필')}">MY</button>
     </header>
     <div class="banners">
       <div class="hscroll" id="b-track">
-        <div class="banner b1" role="group" aria-label="배너 1/3">
+        <div class="banner b1" role="group" aria-label="${tr('배너 1/3')}">
           <img class="img" src="${IMG.ban1}" alt="">
           <span class="tag-new">NEW</span>
-          <b class="t ttl">예린 PICK!</b>
-          <span class="t sub">수채화 쿨톤 메이크업</span>
-          <button class="go" data-soon="예린 PICK 수채화 쿨톤 메이크업"><i>▶</i>튜토리얼 바로가기</button>
+          <b class="t ttl">${tr('예린 PICK!')}</b>
+          <span class="t sub">${tr('수채화 쿨톤 메이크업')}</span>
+          <button class="go" data-soon="${tr('예린 PICK 수채화 쿨톤 메이크업')}"><i>▶</i>${tr('튜토리얼 바로가기')}</button>
         </div>
-        <div class="banner b2" role="group" aria-label="배너 2/3">
+        <div class="banner b2" role="group" aria-label="${tr('배너 2/3')}">
           <img class="img" src="${IMG.ban2}" alt="">
-          <button class="go" data-soon="5분 완성 남자 데일리 메이크업"><i>▶</i>튜토리얼 바로가기</button>
+          <button class="go" data-soon="${tr('5분 완성 남자 데일리 메이크업')}"><i>▶</i>${tr('튜토리얼 바로가기')}</button>
           <span class="t formen">FOR MEN</span>
-          <b class="t big">5분 완성</b>
+          <b class="t big">${tr('5분 완성')}</b>
           <b class="t daily">DAILY MAKE UP</b>
         </div>
-        <div class="banner b3" role="group" aria-label="배너 3/3 광고">
+        <div class="banner b3" role="group" aria-label="${tr('배너 3/3 광고')}">
           <img class="bg" src="${IMG.ban3}" alt="">
           <div class="collab"><img src="${IMG.haebolDk}" alt="HAEBOL"><b>X</b><img src="${IMG.olive}" alt="OLIVE YOUNG"></div>
-          <b class="t ttl">영상 속 그 제품,<br>어디서 사지?</b>
-          <span class="t sub">제품 태그 누르고 올리브영에서 확인해보기</span>
-          <span class="adbadge"><i>i</i>광고</span>
-          <button class="cta" aria-label="제품 보러 가기" data-toast="영상 속 제품 태그를 누르면 올리브영 상품 페이지로 연결돼요 (데모)"></button>
+          <b class="t ttl">${tr('영상 속 그 제품,')}<br>${tr('어디서 사지?')}</b>
+          <span class="t sub">${tr('제품 태그 누르고 올리브영에서 확인해보기')}</span>
+          <span class="adbadge"><i>i</i>${tr('광고')}</span>
+          <button class="cta" aria-label="${tr('제품 보러 가기')}" data-toast="${tr('영상 속 제품 태그를 누르면 올리브영 상품 페이지로 연결돼요 (데모)')}"></button>
         </div>
       </div>
       <div class="dots" id="b-dots"><i class="on"></i><i></i><i></i></div>
     </div>
-    <nav class="tabs" id="tabs">${['추천', 'NEW', 'HOT', '랭킹', 'AWARD'].map(x => `<button class="${x === '랭킹' ? 'on' : ''}">${x}</button>`).join('')}</nav>
-    <h2 class="sec-title">현재 20대 여성이 많이 찾아요</h2>
+    <nav class="tabs" id="tabs">${[tr('추천'), 'NEW', 'HOT', tr('랭킹'), 'AWARD'].map(x => `<button class="${x === tr('랭킹') ? 'on' : ''}">${x}</button>`).join('')}</nav>
+    <h2 class="sec-title">${tr('현재 20대 여성이 많이 찾아요')}</h2>
     <div class="feed">${women.map(cardHTML).join('')}</div>
-    <h2 class="sec-title men">현재 20대 남성이 많이 찾아요</h2>
+    <h2 class="sec-title men">${tr('현재 20대 남성이 많이 찾아요')}</h2>
     <div class="feed">${men.map(cardHTML).join('')}</div>
-    <p class="empty" id="empty">검색 결과가 없어요.<br>‘도우인’을 검색해 보세요.</p>
+    <p class="empty" id="empty">${tr('검색 결과가 없어요.')}<br>${tr('‘도우인’을 검색해 보세요.')}</p>
     <div class="home-end"></div>
   </div>`;
   bindCarousel($('#b-track'), $('#b-dots'));
@@ -582,7 +606,7 @@ function homeClick(e) {
   const tab = e.target.closest('#tabs button');
   if (tab) { $$('#tabs button').forEach(b => b.classList.toggle('on', b === tab)); return; }
   const soon = e.target.closest('[data-soon]');
-  if (soon) { toast(`‘${soon.dataset.soon}’은 준비 중이에요. 데모는 도우인 메이크업으로 체험해 보세요!`); return; }
+  if (soon) { toast(soonMsg(soon.dataset.soon)); return; }
   const tt = e.target.closest('[data-toast]');
   if (tt) { toast(tt.dataset.toast); return; }
   const g = e.target.closest('[data-go]');
@@ -592,7 +616,7 @@ function homeClick(e) {
 }
 function openTutorial(id) {
   if (id === 'douyin') go('detail');
-  else toast('이 튜토리얼은 준비 중이에요. 데모는 ‘도우인 메이크업’으로 체험해 보세요!');
+  else toast(tr('이 튜토리얼은 준비 중이에요. 데모는 ‘도우인 메이크업’으로 체험해 보세요!'));
 }
 function toggleLike(id) {
   if (liked.has(id)) liked.delete(id); else liked.add(id);
@@ -606,7 +630,7 @@ function filterFeed() {
   const q = $('#q').value.trim().toLowerCase().replace(/\s+/g, '');
   let shown = 0;
   $$('#home .card').forEach(c => {
-    const hit = !q || c.dataset.title.toLowerCase().replace(/\s+/g, '').includes(q) || (q.includes('도우인') && c.dataset.id === 'douyin');
+    const hit = !q || c.dataset.title.toLowerCase().replace(/\s+/g, '').includes(q) || ([tr('도우인'), 'douyin', '抖音'].some(k => q.includes(k)) && c.dataset.id === 'douyin');
     c.style.display = hit ? '' : 'none'; if (hit) shown++;
   });
   $$('#home .sec-title, #tabs, .banners').forEach(el => el.style.display = q ? 'none' : '');
@@ -647,45 +671,45 @@ function renderDetail() {
   <div class="scroll">
     <div class="gallery">
       <div class="hscroll" id="g-track">
-        <img src="${IMG.photo1}" alt="도우인 메이크업 비포·애프터">
-        <img src="${IMG.photo2}" alt="도우인 메이크업 완성 사진 1">
-        <img src="${IMG.photo3}" alt="도우인 메이크업 완성 사진 2">
+        <img src="${IMG.photo1}" alt="${tr('도우인 메이크업 비포·애프터')}">
+        <img src="${IMG.photo2}" alt="${tr('도우인 메이크업 완성 사진 1')}">
+        <img src="${IMG.photo3}" alt="${tr('도우인 메이크업 완성 사진 2')}">
       </div>
       <div class="dots" id="g-dots"><i class="on"></i><i></i><i></i></div>
     </div>
     <h1 class="d-title">${esc(t.title)}</h1>
     <div class="d-stats">
-      <button class="like ${on ? 'on' : ''}" data-like="douyin" aria-label="좋아요">${ico('heart')}<b style="font-weight:300">${t.likes + (on ? 1 : 0)}</b></button>
-      <span>${ico('play', 'f')}${t.plays}회 재생</span>
+      <button class="like ${on ? 'on' : ''}" data-like="douyin" aria-label="${tr('좋아요')}">${ico('heart')}<b style="font-weight:300">${t.likes + (on ? 1 : 0)}</b></button>
+      <span>${ico('play', 'f')}${playsTxt(t.plays)}</span>
     </div>
-    <p class="d-desc">중국 숏폼 플랫폼 ‘도우인’에서 유행한 메이크업으로, 반짝이는 눈매와 또렷한 가닥 속눈썹이 특징이에요. 눈두덩과 애교살에 펄을 더해 눈매를 강조하고, 볼에는 핑크빛 블러셔를 넓게 물들여 생기를 살려요. 입술 안쪽부터 자연스럽게 번지는 촉촉한 그라데이션 립으로 인형처럼 화사하고 몽환적인 분위기를 완성해요.</p>
+    <p class="d-desc">${tr('중국 숏폼 플랫폼 ‘도우인’에서 유행한 메이크업으로, 반짝이는 눈매와 또렷한 가닥 속눈썹이 특징이에요. 눈두덩과 애교살에 펄을 더해 눈매를 강조하고, 볼에는 핑크빛 블러셔를 넓게 물들여 생기를 살려요. 입술 안쪽부터 자연스럽게 번지는 촉촉한 그라데이션 립으로 인형처럼 화사하고 몽환적인 분위기를 완성해요.')}</p>
     <div class="chips">
-      <span>난이도 <b>보통</b></span>
-      <span>예상시간 <b>30분</b></span>
-      <button data-scroll="reviews">후기 <b class="rv-count">76개</b></button>
+      <span>${tr('난이도 ')}<b>${tr('보통')}</b></span>
+      <span>${tr('예상시간 ')}<b>${tr('30분')}</b></span>
+      <button data-scroll="reviews">${tr('후기 ')}<b class="rv-count">${rvCnt(BASE_REVIEWS)}</b></button>
     </div>
-    <h2 class="h2">이 튜토리얼에서 사용한 제품이에요</h2>
-    <div class="prod"><img src="${IMG.prod1}" alt="네이밍 플러피 파우더 블러쉬"><div class="pi"><div class="pn">[NAMING] 플러피 파우더 블러쉬</div><div class="po">니제 (NIESE)</div><a class="pl" href="https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000171371&t_page=%ED%86%B5%ED%95%A9%EA%B2%80%EC%83%89%EA%B2%B0%EA%B3%BC%ED%8E%98%EC%9D%B4%EC%A7%80&t_click=%EA%B2%80%EC%83%89%EC%83%81%ED%92%88%EC%83%81%EC%84%B8&t_search_name=%EB%B8%94%EB%9F%AC%EC%85%94&t_number=7&dispCatNo=1000001000200010006&trackingCd=Result_7" target="_blank" rel="noopener">제품 보러가기 ↗</a></div></div>
-    <div class="prod"><img src="${IMG.prod2}" alt=""><div class="pi"><div class="pn">[MUELLIN] 소프트 무드 아이 팔레트</div><div class="po">01 로즈 밀크티</div><button class="pl" data-toast="올리브영 상품 페이지로 연결돼요 (데모)">제품 보러가기 ↗</button></div></div>
+    <h2 class="h2">${tr('이 튜토리얼에서 사용한 제품이에요')}</h2>
+    <div class="prod"><img src="${IMG.prod1}" alt="${tr('네이밍 플러피 파우더 블러쉬')}"><div class="pi"><div class="pn">${tr('[NAMING] 플러피 파우더 블러쉬')}</div><div class="po">${tr('니제 (NIESE)')}</div><a class="pl" href="https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000171371&t_page=%ED%86%B5%ED%95%A9%EA%B2%80%EC%83%89%EA%B2%B0%EA%B3%BC%ED%8E%98%EC%9D%B4%EC%A7%80&t_click=%EA%B2%80%EC%83%89%EC%83%81%ED%92%88%EC%83%81%EC%84%B8&t_search_name=%EB%B8%94%EB%9F%AC%EC%85%94&t_number=7&dispCatNo=1000001000200010006&trackingCd=Result_7" target="_blank" rel="noopener">${tr('제품 보러가기 ↗')}</a></div></div>
+    <div class="prod"><img src="${IMG.prod2}" alt=""><div class="pi"><div class="pn">${tr('[MUELLIN] 소프트 무드 아이 팔레트')}</div><div class="po">${tr('01 로즈 밀크티')}</div><button class="pl" data-toast="${tr('올리브영 상품 페이지로 연결돼요 (데모)')}">${tr('제품 보러가기 ↗')}</button></div></div>
     <section id="reviews">
-      <h2 class="rv-head">후기 <span class="rv-count">76개</span></h2>
+      <h2 class="rv-head">${tr('후기 ')}<span class="rv-count">${rvCnt(BASE_REVIEWS)}</span></h2>
       <form class="rv-form" id="rv-form" autocomplete="off">
-        <div class="rv-me"><img src="${IMG.avatar0}" alt=""><b id="rv-nick"></b><button type="button" class="rv-re" id="rv-re" aria-label="닉네임 바꾸기">${ico('retry')}</button><span class="rv-anon">익명</span></div>
-        <div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="on" aria-label="${n}점">${ico('star', 'f')}</button>`).join('')}</div>
-        <textarea id="rv-text" maxlength="300" rows="3" placeholder="튜토리얼을 따라 해 본 후기를 남겨 주세요"></textarea>
-        <div class="rv-foot"><span id="rv-len">0/300</span><span class="rv-msg" id="rv-msg"></span><button type="submit" id="rv-send">등록</button></div>
+        <div class="rv-me"><img src="${IMG.avatar0}" alt=""><b id="rv-nick"></b><button type="button" class="rv-re" id="rv-re" aria-label="${tr('닉네임 바꾸기')}">${ico('retry')}</button><span class="rv-anon">${tr('익명')}</span></div>
+        <div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="${tr('별점')}">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="on" aria-label="${starAria(n)}">${ico('star', 'f')}</button>`).join('')}</div>
+        <textarea id="rv-text" maxlength="300" rows="3" placeholder="${tr('튜토리얼을 따라 해 본 후기를 남겨 주세요')}"></textarea>
+        <div class="rv-foot"><span id="rv-len">0/300</span><span class="rv-msg" id="rv-msg"></span><button type="submit" id="rv-send">${tr('등록')}</button></div>
       </form>
       <div id="rv-live"></div>
-      ${reviewHTML('잠자는 코알라', '26.10.26', '평소보다 눈이 훨씬 또렷해 보여서 마음에 들었어요.<br>언더 메이크업은 처음이라 조금 어려웠는데 따라 하다 보니 감이 잡히더라고요.<br>사진 찍으면 반짝이는 포인트가 잘 보여서 셀카 찍는 날 또 해보려고요!')}
-      ${reviewHTML('밥먹는 고양이', '26.09.17', '눈 밑 음영을 너무 넓게 넣어서 처음엔 조금 어색했어요ㅋㅋㅋㅋ<br>한 번 지우고 가이드 보면서 얇게 그리니까 훨씬 자연스러워졌어요.<br>아이라인 길이 조절하는 부분이 특히 도움이 됐어요!ㅎㅎ')}
-      ${reviewHTML('춤추는 햄스터', '26.03.30', '친구랑 사진 찍으러 가기 전에 따라 해봤는데 만족해요.<br>블러셔랑 립 색을 비슷하게 맞추니까 전체적으로 잘 어울렸어요.<br>준비 시간이 평소보다 걸리긴 했지만 특별한 날 하기 좋을 것 같아요.', true)}
-      <button class="more" id="more">후기 더보기 ${ico('down')}</button>
+      ${reviewHTML(tr('잠자는 코알라'), '26.10.26', tr('평소보다 눈이 훨씬 또렷해 보여서 마음에 들었어요.<br>언더 메이크업은 처음이라 조금 어려웠는데 따라 하다 보니 감이 잡히더라고요.<br>사진 찍으면 반짝이는 포인트가 잘 보여서 셀카 찍는 날 또 해보려고요!'))}
+      ${reviewHTML(tr('밥먹는 고양이'), '26.09.17', tr('눈 밑 음영을 너무 넓게 넣어서 처음엔 조금 어색했어요ㅋㅋㅋㅋ<br>한 번 지우고 가이드 보면서 얇게 그리니까 훨씬 자연스러워졌어요.<br>아이라인 길이 조절하는 부분이 특히 도움이 됐어요!ㅎㅎ'))}
+      ${reviewHTML(tr('춤추는 햄스터'), '26.03.30', tr('친구랑 사진 찍으러 가기 전에 따라 해봤는데 만족해요.<br>블러셔랑 립 색을 비슷하게 맞추니까 전체적으로 잘 어울렸어요.<br>준비 시간이 평소보다 걸리긴 했지만 특별한 날 하기 좋을 것 같아요.'), true)}
+      <button class="more" id="more">${tr('후기 더보기 ')}${ico('down')}</button>
     </section>
   </div>
   <div class="d-top" aria-hidden="true"><b>${esc(t.title)}</b></div>
-  <button class="fab l" data-back aria-label="뒤로">${ico('back')}</button>
-  <button class="fab r ${on ? 'on' : ''}" id="d-heart" data-like="douyin" aria-label="좋아요">${ico('heart')}</button>
-  <div class="d-bar"><button class="cta-lime" id="start">튜토리얼 시작하기</button></div>`;
+  <button class="fab l" data-back aria-label="${tr('뒤로')}">${ico('back')}</button>
+  <button class="fab r ${on ? 'on' : ''}" id="d-heart" data-like="douyin" aria-label="${tr('좋아요')}">${ico('heart')}</button>
+  <div class="d-bar"><button class="cta-lime" id="start">${tr('튜토리얼 시작하기')}</button></div>`;
   bindCarousel($('#g-track'), $('#g-dots'));
   const ds = $('#detail .scroll');
   ds.addEventListener('scroll', () => $('#detail').classList.toggle('solid', ds.scrollTop > ds.querySelector('.gallery').offsetHeight - 70), { passive: true });
@@ -698,7 +722,7 @@ function renderDetail() {
       const m = $('#more'), f = $('#reviews .review.extra');
       const open = !m.classList.contains('open');
       m.classList.toggle('open', open); f.classList.toggle('fade', !open);
-      m.firstChild.textContent = open ? '후기 접기 ' : '후기 더보기 ';
+      m.firstChild.textContent = open ? tr('후기 접기 ') : tr('후기 더보기 ');
       return;
     }
     if (e.target.closest('#start')) { AR.startFromClick(); go('ar'); }
@@ -714,8 +738,8 @@ const FB_CONFIG = {
   appId: '1:791754789015:web:8640b941b14181cf9359d2'
 };
 const FB_VER = '12.12.0';
-const ADJ = ['잠자는', '밥먹는', '춤추는', '노래하는', '수줍은', '용감한', '반짝이는', '졸린', '신난', '배고픈', '느긋한', '씩씩한', '설레는', '꼼꼼한', '말랑한', '두근대는', '산책하는', '꿈꾸는', '웃고있는', '부지런한'];
-const ANI = ['코알라', '고양이', '햄스터', '수달', '판다', '토끼', '펭귄', '여우', '다람쥐', '강아지', '알파카', '고슴도치', '부엉이', '쿼카', '사막여우', '돌고래', '병아리', '라쿤', '아기곰', '해달'];
+const ADJ = [tr('잠자는'), tr('밥먹는'), tr('춤추는'), tr('노래하는'), tr('수줍은'), tr('용감한'), tr('반짝이는'), tr('졸린'), tr('신난'), tr('배고픈'), tr('느긋한'), tr('씩씩한'), tr('설레는'), tr('꼼꼼한'), tr('말랑한'), tr('두근대는'), tr('산책하는'), tr('꿈꾸는'), tr('웃고있는'), tr('부지런한')];
+const ANI = [tr('코알라'), tr('고양이'), tr('햄스터'), tr('수달'), tr('판다'), tr('토끼'), tr('펭귄'), tr('여우'), tr('다람쥐'), tr('강아지'), tr('알파카'), tr('고슴도치'), tr('부엉이'), tr('쿼카'), tr('사막여우'), tr('돌고래'), tr('병아리'), tr('라쿤'), tr('아기곰'), tr('해달')];
 const BASE_REVIEWS = 76;
 const Reviews = {
   stars: 5, nick: '', db: null, fs: null, live: [], lastPost: store.get('lastPost', 0),
@@ -728,7 +752,7 @@ const Reviews = {
     $('#rv-form').onsubmit = e => { e.preventDefault(); this.send(); };
     this.connect();
   },
-  roll() { this.nick = ADJ[Math.floor(Math.random() * ADJ.length)] + ' ' + ANI[Math.floor(Math.random() * ANI.length)]; store.set('nick', this.nick); return this.nick; },
+  roll() { this.nick = ADJ[Math.floor(Math.random() * ADJ.length)] + (LANG === 'zh' ? '' : ' ') + ANI[Math.floor(Math.random() * ANI.length)]; store.set('nick', this.nick); return this.nick; },
   showNick() { $('#rv-nick').textContent = this.nick; },
   msg(t) { $('#rv-msg').textContent = t || ''; },
   async connect() {
@@ -741,8 +765,8 @@ const Reviews = {
       fs.onSnapshot(q, snap => {
         this.live = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
         this.render();
-      }, err => { console.warn('[HAEBOL] 후기 불러오기 실패', err); this.msg('후기를 불러오지 못했어요'); });
-    } catch (e) { console.warn('[HAEBOL] Firebase 연결 실패', e); this.msg('후기 서버에 연결하지 못했어요'); }
+      }, err => { console.warn(tr('[HAEBOL] 후기 불러오기 실패'), err); this.msg(tr('후기를 불러오지 못했어요')); });
+    } catch (e) { console.warn(tr('[HAEBOL] Firebase 연결 실패'), e); this.msg(tr('후기 서버에 연결하지 못했어요')); }
   },
   render() {
     const box = $('#rv-live'); if (!box) return;
@@ -752,24 +776,24 @@ const Reviews = {
       const date = `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
       const n = Math.max(1, Math.min(5, r.stars | 0));
       return `<article class="review ${seen.size && !seen.has(r.id) ? 'new' : ''}" data-id="${esc(r.id)}">
-        <div class="rv-top"><img src="${IMG.avatar0}" alt=""><b>${esc(r.nick || '익명')}</b><span class="stars">${ico('star', 'f').repeat(n)}</span><time>${date}</time></div>
+        <div class="rv-top"><img src="${IMG.avatar0}" alt=""><b>${esc(r.nick || tr('익명'))}</b><span class="stars">${ico('star', 'f').repeat(n)}</span><time>${date}</time></div>
         <p>${esc(r.text || '').replace(/\n/g, '<br>')}</p></article>`;
     }).join('');
-    $$('.rv-count').forEach(el => el.textContent = `${BASE_REVIEWS + this.live.length}개`);
+    $$('.rv-count').forEach(el => el.textContent = rvCnt(BASE_REVIEWS + this.live.length));
   },
   async send() {
     const ta = $('#rv-text'), text = ta.value.trim();
-    if (!text) { this.msg('내용을 입력해 주세요'); ta.focus(); return; }
-    if (!this.db) { this.msg('후기 서버에 연결 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+    if (!text) { this.msg(tr('내용을 입력해 주세요')); ta.focus(); return; }
+    if (!this.db) { this.msg(tr('후기 서버에 연결 중이에요. 잠시 후 다시 눌러 주세요')); return; }
     const wait = 20000 - (Date.now() - this.lastPost);
-    if (wait > 0) { this.msg(`${Math.ceil(wait / 1000)}초 뒤에 다시 등록할 수 있어요`); return; }
-    const btn = $('#rv-send'); btn.disabled = true; this.msg('등록 중…');
+    if (wait > 0) { this.msg(waitMsg(Math.ceil(wait / 1000))); return; }
+    const btn = $('#rv-send'); btn.disabled = true; this.msg(tr('등록 중…'));
     try {
       const fs = this.fs;
       await withTimeout(fs.addDoc(fs.collection(this.db, 'reviews'), { nick: this.nick.slice(0, 20), stars: this.stars, text: text.slice(0, 300), at: fs.serverTimestamp() }), 15000);
       this.lastPost = Date.now(); store.set('lastPost', this.lastPost);
-      ta.value = ''; $('#rv-len').textContent = '0/300'; this.msg(''); toast('후기가 등록됐어요!');
-    } catch (e) { console.warn('[HAEBOL] 후기 등록 실패', e); this.msg('등록하지 못했어요. 잠시 후 다시 시도해 주세요'); }
+      ta.value = ''; $('#rv-len').textContent = '0/300'; this.msg(''); toast(tr('후기가 등록됐어요!'));
+    } catch (e) { console.warn(tr('[HAEBOL] 후기 등록 실패'), e); this.msg(tr('등록하지 못했어요. 잠시 후 다시 시도해 주세요')); }
     btn.disabled = false;
   }
 };
@@ -780,6 +804,17 @@ function reviewHTML(name, date, text, extra) {
     <p>${text}</p></article>`;
 }
 
+/* ---------------- language ---------------- */
+function setLang(code) {
+  if (code === LANG) { closeSheet(); return; }
+  store.set('lang', code); location.reload();
+}
+function openLangSheet() {
+  sheet(`<h3>${tr('언어 선택')}</h3><div class="btns lang-btns"><button data-set-lang="ko">한국어</button><button data-set-lang="zh">中文 (简体)</button></div>`, el => {
+    el.onclick = e => { const b = e.target.closest('[data-set-lang]'); if (b) setLang(b.dataset.setLang); };
+  });
+}
+
 /* ---------------- my ---------------- */
 function svHTML(t) {
   const img = t.img ? IMG[t.img] : null;
@@ -788,27 +823,29 @@ function svHTML(t) {
 }
 function renderMy() {
   $('#my').innerHTML = `
-  <div class="my-top"><button class="ib l" data-back aria-label="뒤로">${ico('back')}</button><h2>MY</h2></div>
+  <div class="my-top"><button class="ib l" data-back aria-label="${tr('뒤로')}">${ico('back')}</button><h2>MY</h2></div>
   <div class="scroll">
     <div class="prof">
       <img src="${IMG.me}" alt="">
-      <div class="nm">잠자는 코알라님</div>
+      <div class="nm">${tr('잠자는 코알라님')}</div>
       <div class="hd">@minchae_0613</div>
-      <button data-toast="데모에서는 프로필을 수정할 수 없어요">프로필 수정하기</button>
+      <button data-toast="${tr('데모에서는 프로필을 수정할 수 없어요')}">${tr('프로필 수정하기')}</button>
     </div>
-    <h2 class="my-h">저장된 튜토리얼</h2>
+    <h2 class="my-h">${tr('저장된 튜토리얼')}</h2>
     <div class="hscroll saved">${[T.japan, T.peach, T.douyin].map(svHTML).join('')}</div>
-    <h2 class="my-h">좋아요 표시한 튜토리얼</h2>
+    <h2 class="my-h">${tr('좋아요 표시한 튜토리얼')}</h2>
     <div class="hscroll saved" id="my-likes"></div>
     <div class="acct">
-      <button class="a1" data-toast="데모에서는 개인정보 관리를 지원하지 않아요">개인정보 관리</button>
-      <button class="a2" data-toast="데모에서는 로그아웃할 수 없어요">로그아웃</button>
+      <button class="a1" data-lang-open>언어 · 中文</button>
+      <button class="a1" data-toast="${tr('데모에서는 개인정보 관리를 지원하지 않아요')}">${tr('개인정보 관리')}</button>
+      <button class="a2" data-toast="${tr('데모에서는 로그아웃할 수 없어요')}">${tr('로그아웃')}</button>
     </div>
   </div>`;
   renderMyLikes();
   $('#my').addEventListener('click', e => {
     if (e.target.closest('[data-back]')) { back('home'); return; }
     const tt = e.target.closest('[data-toast]'); if (tt) { toast(tt.dataset.toast); return; }
+    if (e.target.closest('[data-lang-open]')) { openLangSheet(); return; }
     const o = e.target.closest('[data-open]'); if (o) openTutorial(o.dataset.open);
   });
 }
@@ -829,14 +866,15 @@ const Speech = {
   pick() {
     if (!this.ok) return null;
     const vs = speechSynthesis.getVoices();
-    this.voice = vs.find(v => /^ko/i.test(v.lang) && /google|yuna|sora|heami|female/i.test(v.name)) || vs.find(v => /^ko/i.test(v.lang)) || null;
+    const pre = new RegExp('^' + (LANG || 'ko'), 'i');
+    this.voice = vs.find(v => pre.test(v.lang) && /google|yuna|sora|heami|female|samantha|karen|ting|meijia/i.test(v.name)) || vs.find(v => pre.test(v.lang)) || null;
     return this.voice;
   },
   say(text) {
     if (!this.ok) return false;
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1.05;
+      u.lang = LANG_TAG[LANG || 'ko']; u.rate = 1.02; u.pitch = 1.05;
       const v = this.voice || this.pick(); if (v) u.voice = v;
       const btn = $('#ar-replay');
       this.cur = u;
@@ -1179,9 +1217,9 @@ const AR = {
   build() {
     $('#ar').innerHTML = `
     <header class="ar-head">
-      <button class="ib l" data-back aria-label="뒤로">${ico('back')}</button>
+      <button class="ib l" data-back aria-label="${tr('뒤로')}">${ico('back')}</button>
       <h2>${esc(T.douyin.title)}</h2>
-      <button class="ib r" id="ar-close" aria-label="닫기">${ico('close')}</button>
+      <button class="ib r" id="ar-close" aria-label="${tr('닫기')}">${ico('close')}</button>
     </header>
     <div class="steprow"><b id="ar-step">STEP 1/10</b><div class="prog" id="ar-prog">${'<i></i>'.repeat(STEPS.length)}</div></div>
     <div class="vp" id="vp">
@@ -1189,28 +1227,28 @@ const AR = {
       <video id="ar-video" playsinline muted autoplay></video>
       <img class="ph" id="ar-img" alt="">
       <canvas id="ar-canvas"></canvas>
-      <div class="chip wait" id="ar-status"><span class="dot"></span><span>카메라 준비 중…</span></div>
-      <div class="modes" id="ar-modes" role="tablist" aria-label="체험 방식">
-        <button data-mode="camera" aria-label="카메라">${ico('camera')}카메라</button>
-        <button data-mode="photo" aria-label="사진">${ico('image')}사진</button>
-        <button data-mode="sample" aria-label="예시 얼굴">${ico('face')}예시</button>
+      <div class="chip wait" id="ar-status"><span class="dot"></span><span>${tr('카메라 준비 중…')}</span></div>
+      <div class="modes" id="ar-modes" role="tablist" aria-label="${tr('체험 방식')}">
+        <button data-mode="camera" aria-label="${tr('카메라')}">${ico('camera')}${tr('카메라')}</button>
+        <button data-mode="photo" aria-label="${tr('사진')}">${ico('image')}${tr('사진')}</button>
+        <button data-mode="sample" aria-label="${tr('예시 얼굴')}">${ico('face')}${tr('예시')}</button>
       </div>
       <div class="chip" id="ar-hint"></div>
       <div class="fallback" id="ar-fb">
-        <button class="fb-x" id="fb-x" aria-label="닫기">${ico('close')}</button>
-        <h3 id="fb-t">카메라를 켤 수 없어요</h3>
-        <p id="fb-p">아래 방법으로 가이드를 체험해 보세요.</p>
+        <button class="fb-x" id="fb-x" aria-label="${tr('닫기')}">${ico('close')}</button>
+        <h3 id="fb-t">${tr('카메라를 켤 수 없어요')}</h3>
+        <p id="fb-p">${tr('아래 방법으로 가이드를 체험해 보세요.')}</p>
         <div class="row">
-          <button class="fb-btn p" data-mode="photo">${ico('camera')}셀카로 체험</button>
-          <button class="fb-btn" data-mode="sample">${ico('face')}예시 얼굴</button>
-          <button class="fb-btn" data-mode="camera">${ico('retry')}다시 시도</button>
+          <button class="fb-btn p" data-mode="photo">${ico('camera')}${tr('셀카로 체험')}</button>
+          <button class="fb-btn" data-mode="sample">${ico('face')}${tr('예시 얼굴')}</button>
+          <button class="fb-btn" data-mode="camera">${ico('retry')}${tr('다시 시도')}</button>
         </div>
       </div>
     </div>
     <div class="cat" id="ar-cat">BASE MAKE UP</div>
     <p class="ar-desc" id="ar-desc"></p>
-    <button class="replay" id="ar-replay">${ico('speaker')}<span class="bars"><i></i><i></i><i></i></span>설명 다시 듣기</button>
-    <div class="navrow"><button id="ar-prev">이전</button><button id="ar-next">다음 단계 ▶</button></div>`;
+    <button class="replay" id="ar-replay">${ico('speaker')}<span class="bars"><i></i><i></i><i></i></span>${tr('설명 다시 듣기')}</button>
+    <div class="navrow"><button id="ar-prev">${tr('이전')}</button><button id="ar-next">${tr('다음 단계 ▶')}</button></div>`;
     this.vp = $('#vp'); this.video = $('#ar-video'); this.img = $('#ar-img'); this.canvas = $('#ar-canvas'); this.ctx = this.canvas.getContext('2d');
     $('#ar').addEventListener('click', e => this.onClick(e));
     $('#photo-input').addEventListener('change', e => this.onPhoto(e));
@@ -1238,37 +1276,37 @@ const AR = {
     if (e.target.closest('[data-back]')) { back('detail'); return; }
     if (e.target.closest('#fb-x')) { $('#ar-fb').classList.remove('show'); return; }
     if (e.target.closest('#ar-close')) { this.askClose(); return; }
-    if (e.target.closest('#ar-replay')) { if (!Speech.say(this.speech())) toast('이 브라우저에서는 음성 안내를 지원하지 않아요'); return; }
+    if (e.target.closest('#ar-replay')) { if (!Speech.say(this.speech())) toast(tr('이 브라우저에서는 음성 안내를 지원하지 않아요')); return; }
     if (e.target.closest('#ar-prev')) { if (this.step > 0) { this.step--; this.renderStep(true); } return; }
     if (e.target.closest('#ar-next')) {
       if (this.step < STEPS.length - 1) { this.step++; this.renderStep(true); } else this.finish();
     }
   },
-  speech() { const s = STEPS[this.step]; return `${this.step + 1}단계, ${s.title}. ${s.desc}`; },
+  speech() { const s = STEPS[this.step]; return speechTxt(this.step + 1, s); },
   renderStep(speak) {
     const s = STEPS[this.step], n = STEPS.length;
-    $('#ar-step').textContent = `STEP ${this.step + 1}/${n}`;
+    $('#ar-step').textContent = stepLbl(this.step + 1, n);
     $$('#ar-prog i').forEach((el, i) => { el.className = i < this.step ? 'on' : i === this.step ? 'cur' : ''; });
     $('#ar-cat').textContent = s.cat;
     $('#ar-desc').innerHTML = `<b>${esc(s.title)}</b> · ${esc(s.desc)}`;
     $('#ar-hint').innerHTML = `<em>${this.step + 1}</em>${esc(s.hint)}`;
     $('#ar-prev').disabled = this.step === 0;
-    const nx = $('#ar-next'); nx.classList.toggle('done', this.step === n - 1); nx.innerHTML = this.step === n - 1 ? `완료하기 ${ico('check')}` : '다음 단계 ▶';
+    const nx = $('#ar-next'); nx.classList.toggle('done', this.step === n - 1); nx.innerHTML = this.step === n - 1 ? `${tr('완료하기')} ${ico('check')}` : tr('다음 단계 ▶');
     if (speak) Speech.say(this.speech());
   },
   askClose() {
-    sheet(`<h3>튜토리얼을 그만둘까요?</h3><p>지금까지 따라 한 단계는 저장되지 않아요.</p>
-      <div class="btns"><button id="s-stay" class="p">계속하기</button><button id="s-quit">그만두기</button></div>`, el => {
+    sheet(`<h3>${tr('튜토리얼을 그만둘까요?')}</h3><p>${tr('지금까지 따라 한 단계는 저장되지 않아요.')}</p>
+      <div class="btns"><button id="s-stay" class="p">${tr('계속하기')}</button><button id="s-quit">${tr('그만두기')}</button></div>`, el => {
       $('#s-stay', el).onclick = closeSheet;
       $('#s-quit', el).onclick = () => { closeSheet(); stack.length = 0; location.replace('#home'); };
     });
   },
   finish() {
-    Speech.say('도우인 메이크업 완성! 수고했어요.');
+    Speech.say(tr('도우인 메이크업 완성! 수고했어요.'));
     const shot = this.snapshot();
-    sheet(`<h3>도우인 메이크업 완성! 🎉</h3><p>10단계를 모두 따라 했어요.${shot ? '<br>완성한 얼굴을 확인해 보세요.' : ''}</p>
-      ${shot ? `<img class="shot" src="${shot}" alt="완성 사진">` : ''}
-      <div class="btns"><button id="s-again">처음부터 다시</button><button id="s-home" class="lime">홈으로</button></div>`, el => {
+    sheet(`<h3>${tr('도우인 메이크업 완성! 🎉')}</h3><p>${tr('10단계를 모두 따라 했어요.')}${shot ? tr('<br>완성한 얼굴을 확인해 보세요.') : ''}</p>
+      ${shot ? `<img class="shot" src="${shot}" alt="${tr('완성 사진')}">` : ''}
+      <div class="btns"><button id="s-again">${tr('처음부터 다시')}</button><button id="s-home" class="lime">${tr('홈으로')}</button></div>`, el => {
       $('#s-again', el).onclick = () => { closeSheet(); this.step = 0; this.renderStep(true); };
       $('#s-home', el).onclick = () => { closeSheet(); stack.length = 0; location.replace('#home'); };
     });
@@ -1297,7 +1335,7 @@ const AR = {
   markMode() { $$('#ar-modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === this.mode)); },
   async startCamera(userAsked) {
     this.stopCamera();
-    this.setStatus('wait', '카메라 준비 중…');
+    this.setStatus('wait', tr('카메라 준비 중…'));
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia || !window.isSecureContext) { this.cameraFailed('unsupported'); return; }
     try {
@@ -1318,11 +1356,11 @@ const AR = {
     if (this.mode === 'camera') this.mode = 'none';
   },
   cameraFailed(name, userAsked) {
-    const why = name === 'NotAllowedError' || name === 'SecurityError' ? '카메라 권한이 막혀 있어요'
-      : name === 'NotFoundError' || name === 'OverconstrainedError' ? '사용할 수 있는 카메라가 없어요'
-      : name === 'NotReadableError' ? '다른 앱이 카메라를 쓰고 있어요' : '이 화면에서는 카메라를 켤 수 없어요';
+    const why = name === 'NotAllowedError' || name === 'SecurityError' ? tr('카메라 권한이 막혀 있어요')
+      : name === 'NotFoundError' || name === 'OverconstrainedError' ? tr('사용할 수 있는 카메라가 없어요')
+      : name === 'NotReadableError' ? tr('다른 앱이 카메라를 쓰고 있어요') : tr('이 화면에서는 카메라를 켤 수 없어요');
     $('#fb-t').textContent = why;
-    $('#fb-p').innerHTML = (window.top !== window ? '미리보기 화면에서는 카메라가 차단돼요. 배포한 주소(https)로 열면 실시간 카메라가 켜져요.<br>' : '브라우저 설정에서 카메라 권한을 허용하면 실시간으로 체험할 수 있어요.<br>') + '지금은 셀카나 예시 얼굴로 가이드를 볼 수 있어요.';
+    $('#fb-p').innerHTML = (window.top !== window ? tr('미리보기 화면에서는 카메라가 차단돼요. 배포한 주소(https)로 열면 실시간 카메라가 켜져요.<br>') : tr('브라우저 설정에서 카메라 권한을 허용하면 실시간으로 체험할 수 있어요.<br>')) + tr('지금은 셀카나 예시 얼굴로 가이드를 볼 수 있어요.');
     $('#ar-fb').classList.add('show');
     if (this.mode !== 'photo') this.useSample(true);
   },
@@ -1343,7 +1381,7 @@ const AR = {
       this.photo = { nw: im.naturalWidth, nh: im.naturalHeight, lms: null, sample: false, xf: null };
       this.img.src = url; this.vp.classList.add('pic'); this.markMode();
       this.fitPhoto(null);
-      this.setStatus('wait', '사진 분석 중…');
+      this.setStatus('wait', tr('사진 분석 중…'));
       const lms = await this.detectImage(im);
       if (this.mode !== 'photo' || this.photo.nw !== im.naturalWidth) return;
       if (lms) {
@@ -1352,10 +1390,10 @@ const AR = {
         this.fitPhoto({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
       } else {
         this.photo.manual = true;
-        toast('사진을 끌거나 두 손가락으로 크기를 바꿔 얼굴을 점선에 맞춰 주세요', 3500);
+        toast(tr('사진을 끌거나 두 손가락으로 크기를 바꿔 얼굴을 점선에 맞춰 주세요'), 3500);
       }
     };
-    im.onerror = () => toast('사진을 불러오지 못했어요');
+    im.onerror = () => toast(tr('사진을 불러오지 못했어요'));
     im.src = url;
   },
   fitPhoto(box) {
@@ -1423,7 +1461,7 @@ const AR = {
         let lm; try { lm = await withTimeout(make('GPU'), 25000); this.delegate = 'GPU'; } catch (e) { lm = await withTimeout(make('CPU'), 25000); this.delegate = 'CPU'; }
         this.lm = lm; this.lmRun = 'VIDEO'; this.lmState = 'ready'; this.errs = 0; return lm;
       } catch (e) {
-        console.warn('[HAEBOL] 얼굴 인식 모델을 불러오지 못해 가이드 모드로 동작합니다.', e);
+        console.warn(tr('[HAEBOL] 얼굴 인식 모델을 불러오지 못해 가이드 모드로 동작합니다.'), e);
         this.lmState = 'failed'; return null;
       }
     })();
@@ -1497,18 +1535,18 @@ const AR = {
           const vw = v.videoWidth, vh = v.videoHeight, s = Math.max(this.w / vw, this.h / vh), dx = (this.w - vw * s) / 2, dy = (this.h - vh * s) / 2, W = this.w;
           A = anchorsFromMP(this.raw, p => [W - (dx + p.x * vw * s), dy + p.y * vh * s]);
           const M = faceMetrics(A);
-          st = M.faceW < this.w * 0.34 ? ['wait', '조금 더 가까이 와 주세요'] : M.faceW > this.w * 0.95 ? ['wait', '조금 뒤로 가 주세요'] : Math.abs(M.cx - this.w / 2) > this.w * 0.22 ? ['wait', '얼굴을 가운데로 맞춰 주세요'] : ['ok', '얼굴 인식 중'];
-        } else { A = this.templateAt(); outline = true; alpha = 0.55; st = ['wait', '얼굴을 화면에 비춰 주세요']; this.prev = null; }
+          st = M.faceW < this.w * 0.34 ? ['wait', tr('조금 더 가까이 와 주세요')] : M.faceW > this.w * 0.95 ? ['wait', tr('조금 뒤로 가 주세요')] : Math.abs(M.cx - this.w / 2) > this.w * 0.22 ? ['wait', tr('얼굴을 가운데로 맞춰 주세요')] : ['ok', tr('얼굴 인식 중')];
+        } else { A = this.templateAt(); outline = true; alpha = 0.55; st = ['wait', tr('얼굴을 화면에 비춰 주세요')]; this.prev = null; }
       } else {
         A = this.templateAt(); outline = true;
-        st = this.lmState === 'loading' ? ['wait', '얼굴 인식 준비 중…'] : ['', '얼굴을 점선에 맞춰 주세요'];
+        st = this.lmState === 'loading' ? ['wait', tr('얼굴 인식 준비 중…')] : ['', tr('얼굴을 점선에 맞춰 주세요')];
       }
     } else if (this.mode === 'sample' || this.mode === 'photo') {
       const P = this.photo, pl = this.place;
       if (P && pl) {
-        if (P.sample) { A = mapAnchors(SAMPLE, p => [pl.left + p[0] * pl.s, pl.top + p[1] * pl.s]); delete A.size; st = ['', '예시 얼굴로 보는 중']; }
-        else if (P.lms) { A = anchorsFromMP(P.lms, p => [pl.left + p.x * P.nw * pl.s, pl.top + p.y * P.nh * pl.s]); st = ['ok', '사진 속 얼굴 인식 완료']; }
-        else { A = this.templateAt(); outline = true; st = P.manual ? ['', '사진을 끌어 점선에 맞춰 주세요'] : ['wait', '사진 분석 중…']; }
+        if (P.sample) { A = mapAnchors(SAMPLE, p => [pl.left + p[0] * pl.s, pl.top + p[1] * pl.s]); delete A.size; st = ['', tr('예시 얼굴로 보는 중')]; }
+        else if (P.lms) { A = anchorsFromMP(P.lms, p => [pl.left + p.x * P.nw * pl.s, pl.top + p.y * P.nh * pl.s]); st = ['ok', tr('사진 속 얼굴 인식 완료')]; }
+        else { A = this.templateAt(); outline = true; st = P.manual ? ['', tr('사진을 끌어 점선에 맞춰 주세요')] : ['wait', tr('사진 분석 중…')]; }
       }
     }
     if (st) this.setStatus(st[0], st[1]);
@@ -1534,6 +1572,8 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------------- boot ---------------- */
 $('#splash-logo').src = IMG.logo; $('#desk-logo').src = IMG.logo;
+document.documentElement.lang = LANG || 'ko';
+{
 renderHome(); renderDetail(); renderMy(); Reviews.init();
 showScreen('splash');
 const firstRoute = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
@@ -1542,6 +1582,7 @@ setTimeout(() => {
     if (location.hash !== '#' + firstRoute) location.replace('#' + firstRoute); else route();
   } else { location.replace('#home'); }
 }, 3000);
+}
 // QR code beside the phone frame on desktop (only when opened directly, not inside a preview frame)
 if (window.top === window && matchMedia('(min-width: 861px)').matches && /^https?:/.test(location.protocol)) {
   const s = document.createElement('script');
